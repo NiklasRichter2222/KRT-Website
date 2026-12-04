@@ -7,18 +7,24 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@mantine/carousel": "^9.8.3",
     "@mantine/core": "^9.8.3",
+    "@mantine/dates": "^9.8.3",
     "@mantine/hooks": "^9.8.3",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-router": "^1.170.46",
+    "dayjs": "^1.11.23",
+    "embla-carousel-autoplay": "^8.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.0.1",
     "@tanstack/react-query-devtools": "^5.108.4",
     "@tanstack/router-plugin": "^1.170.0",
     "@types/node": "^26.6.6",
@@ -31,6 +37,8 @@
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "eslint-plugin-unused-imports": "^4.4.1",
     "globals": "^17.14.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0",
