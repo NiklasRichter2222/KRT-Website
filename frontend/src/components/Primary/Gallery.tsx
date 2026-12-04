@@ -1,5 +1,5 @@
 import { Carousel } from '@mantine/carousel'
-import { Image } from '@mantine/core'
+import { AspectRatio, Image } from '@mantine/core'
 import Autoplay from 'embla-carousel-autoplay'
 import { useState } from 'react'
 
@@ -15,10 +15,10 @@ function Gallery() {
 
   return (
     <Carousel
-      slideSize="33.333%"
+      id="gallery"
+      slideSize="clamp(100px, 33.3333%, 400px)"
       slideGap="md"
-      withIndicators
-      height={200}
+      withIndicators={false}
       plugins={[autoplay]}
       emblaOptions={{
         loop: true,
@@ -30,7 +30,14 @@ function Gallery() {
     >
       {images.map((src, index) => (
         <Carousel.Slide key={src}>
-          <Image src={src} alt={`Gallery image ${index + 1}`} h={200} fit="cover" />
+          <AspectRatio
+            ratio={16 / 9}
+            maw={400}
+            mx="auto"
+            style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden' }}
+          >
+            <Image src={src} alt={`Gallery image ${index + 1}`} fit="cover" />
+          </AspectRatio>
         </Carousel.Slide>
       ))}
     </Carousel>
