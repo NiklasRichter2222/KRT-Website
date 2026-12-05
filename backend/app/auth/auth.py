@@ -118,7 +118,7 @@ async def discord_callback(request: Request, code: str, state: str):
     )
     session_token = create_session_token(user)
 
-    response = RedirectResponse(url=helpers.FRONTEND_URL)
+    response = RedirectResponse(url=f"{helpers.FRONTEND_URL.rstrip('/')}/admin")
     response.delete_cookie(OAUTH_STATE_COOKIE_NAME)
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
