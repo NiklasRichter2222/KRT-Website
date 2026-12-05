@@ -10,6 +10,7 @@ import {
 } from '@mantine/core'
 
 import Background from '../../assets/20E71C1.jpg'
+import { config } from '../../config'
 import DimmingBackground from '../Secondary/DimmingBackground'
 import UpcomingEvents from '../Secondary/UpcomingEvents'
 interface FirstLookProps {
@@ -58,7 +59,7 @@ function FirstLook({ events }: FirstLookProps) {
             <Button
               size="lg"
               component="a"
-              href="https://discord.gg/your-invite"
+              href={config.dclink}
               target="_blank"
               rel="noopener noreferrer"
             >

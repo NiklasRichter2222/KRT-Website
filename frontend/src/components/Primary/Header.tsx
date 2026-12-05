@@ -2,6 +2,7 @@ import { Avatar, Box, Button, Center, Group, useComputedColorScheme, useMantineC
 import { IconBrightness } from '@tabler/icons-react'
 
 import Icon from '../../assets/krt logo.webp'
+import { config } from '../../config'
 
 function Header() {
   const computedColorScheme = useComputedColorScheme('light')
@@ -17,8 +18,9 @@ function Header() {
           <Group justify="space-between" gap="sm">
             <Button
               component="a"
-              href="https://discord.gg/your-invite"
-              onClick={event => event.preventDefault()}
+              href={config.dclink}
+              target="_blank"
+              rel="noopener noreferrer"
             >
               Join our Discord
             </Button>
