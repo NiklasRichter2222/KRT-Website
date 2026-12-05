@@ -1,5 +1,6 @@
 import { Avatar, Box, Button, Center, Group, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
 import { IconBrightness } from '@tabler/icons-react'
+import { Link } from '@tanstack/react-router'
 
 import Icon from '../../assets/krt logo.webp'
 import { config } from '../../config'
@@ -26,9 +27,8 @@ function Header() {
             </Button>
             <Button
               px={6}
-              component="a"
-              href="/admin"
-              onClick={event => event.preventDefault()}
+              component={Link}
+              to="/admin"
             >
               Admin
             </Button>
