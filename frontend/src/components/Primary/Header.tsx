@@ -1,7 +1,9 @@
 import { Avatar, Box, Button, Center, Group, useComputedColorScheme, useMantineColorScheme } from '@mantine/core'
 import { IconBrightness } from '@tabler/icons-react'
+import { Link } from '@tanstack/react-router'
 
 import Icon from '../../assets/krt logo.webp'
+import { config } from '../../config'
 
 function Header() {
   const computedColorScheme = useComputedColorScheme('light')
@@ -17,16 +19,16 @@ function Header() {
           <Group justify="space-between" gap="sm">
             <Button
               component="a"
-              href="https://discord.gg/your-invite"
-              onClick={event => event.preventDefault()}
+              href={config.dclink}
+              target="_blank"
+              rel="noopener noreferrer"
             >
               Join our Discord
             </Button>
             <Button
               px={6}
-              component="a"
-              href="/admin"
-              onClick={event => event.preventDefault()}
+              component={Link}
+              to="/admin"
             >
               Admin
             </Button>

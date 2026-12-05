@@ -3,7 +3,12 @@ name = "backend"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
+authors = [
+    { name = "NiklasRichter2222", email = "88104798+NiklasRichter2222@users.noreply.github.com" }
+]
 requires-python = ">=3.14"
 dependencies = [
+    "bcrypt>=5.1.0",
     "fastapi[standard]>=0.165.1",
+    "pyjwt>=2.15.1",
 ]
