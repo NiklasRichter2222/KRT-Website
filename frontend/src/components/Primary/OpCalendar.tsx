@@ -6,11 +6,12 @@ import type { UpcomingEvent } from '../../types/types'
 
 interface OpCalendarProps {
   events: UpcomingEvent[]
+  onEventClick?: (event: UpcomingEvent) => void
 }
 
 const allowedViews: ScheduleViewLevel[] = ['week', 'month']
 
-function OpCalendar({ events }: OpCalendarProps) {
+function OpCalendar({ events, onEventClick }: OpCalendarProps) {
   const [date, setDate] = useState(dayjs().format('YYYY-MM-DD'))
 
   const scheduleEvents: ScheduleEventData[] = events.map(event => ({
@@ -22,12 +23,23 @@ function OpCalendar({ events }: OpCalendarProps) {
     payload: { description: event.description },
   }))
 
+  const handleEventClick = (scheduleEvent: ScheduleEventData) => {
+    if (!onEventClick) {
+      return
+    }
+    const matched = events.find(event => event.id === String(scheduleEvent.id))
+    if (matched) {
+      onEventClick(matched)
+    }
+  }
+
   return (
     <Schedule
       defaultView="month"
       date={date}
       onDateChange={setDate}
       events={scheduleEvents}
+      onEventClick={onEventClick ? handleEventClick : undefined}
       monthViewProps={{ viewSelectProps: { views: allowedViews } }}
       weekViewProps={{
         viewSelectProps: { views: allowedViews },
