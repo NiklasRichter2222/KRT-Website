@@ -7,10 +7,16 @@ import './global.css'
 
 import { createTheme, type MantineColorsTuple, MantineProvider, virtualColor } from '@mantine/core'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
+import dayjs from 'dayjs'
+import timezonePlugin from 'dayjs/plugin/timezone'
+import utc from 'dayjs/plugin/utc'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { routeTree } from './routeTree.gen'
+
+dayjs.extend(utc)
+dayjs.extend(timezonePlugin)
 
 const router = createRouter({ routeTree })
 

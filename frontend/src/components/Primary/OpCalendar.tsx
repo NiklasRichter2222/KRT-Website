@@ -4,25 +4,43 @@ import dayjs from 'dayjs'
 import { useState } from 'react'
 
 import type { UpcomingEvent } from '../../types/types'
+import OpCalendarBar from '../Secondary/OpCalendarBar'
 
 interface OpCalendarProps {
   events: UpcomingEvent[]
   onEventClick?: (event: UpcomingEvent) => void
+  timezone?: string
+  setTimezone?: (tz: string) => void
+  userTimeZone?: string
 }
 
 const allowedViews: ScheduleViewLevel[] = ['week', 'month']
 
-function OpCalendar({ events, onEventClick }: OpCalendarProps) {
+function OpCalendar({ events, onEventClick, timezone, setTimezone, userTimeZone }: OpCalendarProps) {
+  const defaultUserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const [internalTimezone, setInternalTimezone] = useState<string>(defaultUserTimeZone)
+  const [view, setView] = useState<ScheduleViewLevel>('month')
   const [date, setDate] = useState(dayjs().format('YYYY-MM-DD'))
 
-  const scheduleEvents: ScheduleEventData[] = events.map(event => ({
-    id: event.id,
-    title: event.title,
-    start: event.start,
-    end: event.end ?? dayjs(event.start).add(1, 'hour').format('YYYY-MM-DD HH:mm:ss'),
-    color: event.color,
-    payload: { description: event.description },
-  }))
+  const activeUserTimeZone = userTimeZone ?? defaultUserTimeZone
+  const activeTimezone = timezone ?? internalTimezone
+  const handleSetTimezone = setTimezone ?? setInternalTimezone
+
+  const scheduleEvents: ScheduleEventData[] = events.map((event) => {
+    const start = dayjs.utc(event.start).tz(activeTimezone)
+    const end = event.end
+      ? dayjs.utc(event.end).tz(activeTimezone)
+      : start.add(1, 'hour')
+
+    return {
+      id: event.id,
+      title: event.title,
+      start: start.format('YYYY-MM-DD HH:mm:ss'),
+      end: end.format('YYYY-MM-DD HH:mm:ss'),
+      color: event.color,
+      payload: { description: event.description },
+    }
+  })
 
   const handleEventClick = (scheduleEvent: ScheduleEventData) => {
     if (!onEventClick) {
@@ -36,15 +54,17 @@ function OpCalendar({ events, onEventClick }: OpCalendarProps) {
 
   return (
     <Paper bg="var(--element-bg-color)" bdrs="md" p="md" shadow="sm">
+      <OpCalendarBar userTimeZone={activeUserTimeZone} allowedViews={allowedViews} view={view} setView={setView} timezone={activeTimezone} setTimezone={handleSetTimezone} date={date} setDate={setDate} />
       <Schedule
-        defaultView="month"
+        view={view}
+        onViewChange={setView}
         date={date}
         onDateChange={setDate}
         events={scheduleEvents}
         onEventClick={onEventClick ? handleEventClick : undefined}
-        monthViewProps={{ viewSelectProps: { views: allowedViews } }}
+        monthViewProps={{ withHeader: false }}
         weekViewProps={{
-          viewSelectProps: { views: allowedViews },
+          withHeader: false,
           scrollAreaProps: { mah: 500 },
           startScrollTime: '08:00:00',
         }}
