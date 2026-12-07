@@ -54,14 +54,13 @@ Run from `frontend/`:
 
 Pre-built images are published to GitHub Container Registry (`ghcr.io`) on pushes to `main` via `.github/workflows/docker-build.yml`.
 
-1. Copy the example compose and environment files:
+1. Copy the example compose file:
 
 ```bash
 cp example.docker-compose.yaml docker-compose.yaml
-cp backend/.env.example .env
 ```
 
-2. Fill in the secrets and Discord OAuth settings in `.env` (for Docker on port `80`, set `DISCORD_REDIRECT_URI=http://localhost/api/auth/discord/callback`).
+2. Fill in the secrets and Discord OAuth settings under `services.backend.environment` in `docker-compose.yaml` (update `DISCORD_REDIRECT_URI`, `FRONTEND_URL`, and `COOKIE_SECURE` if deploying behind HTTPS on a domain).
 3. Pull and start the containers:
 
 ```bash
