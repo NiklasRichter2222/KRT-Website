@@ -1,8 +1,8 @@
 import {
-  Box,
   Button,
   Grid,
   Group,
+  Paper,
   Stack,
   Text,
   Title,
@@ -28,7 +28,8 @@ function FirstLook({ events }: FirstLookProps) {
   const colorScheme = useComputedColorScheme()
 
   return (
-    <Box w="100%">
+    <Paper w="100%" bg="var(--element-bg-color)" bdrs="md" shadow="sm" style={{ overflow: 'hidden' }}>
+
       <DimmingBackground
         src={Background}
         w="100%"
@@ -77,7 +78,7 @@ function FirstLook({ events }: FirstLookProps) {
           </Group>
         </Stack>
       </DimmingBackground>
-    </Box>
+    </Paper>
   )
 }
 

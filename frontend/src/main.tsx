@@ -3,6 +3,7 @@ import '@mantine/dates/styles.css'
 import '@mantine/carousel/styles.css'
 import '@mantine/carousel/styles.css'
 import '@mantine/schedule/styles.css'
+import './global.css'
 
 import { createTheme, type MantineColorsTuple, MantineProvider, virtualColor } from '@mantine/core'
 import { createRouter, RouterProvider } from '@tanstack/react-router'

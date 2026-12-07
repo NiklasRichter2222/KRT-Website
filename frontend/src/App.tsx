@@ -27,8 +27,8 @@ function App() {
     fetchData()
   }, [])
   return (
-    <Center>
-      <Stack w="clamp(400px, 80%, 1300px)" mih="100vh">
+    <Center bg="var(--bg-color)">
+      <Stack w="clamp(400px, 80%, 1300px)" mih="100vh" gap="var(--vgap)">
         <Header />
         <FirstLook events={events} />
         <OpCalendar events={events} />
