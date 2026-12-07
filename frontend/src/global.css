@@ -1,0 +1,11 @@
+:root {
+  --hgap: 10px;
+  --vgap: 10px;
+  --bg-color: #dcdcdc;
+  --element-bg-color: #fafafa;
+}
+
+:root[data-mantine-color-scheme='dark'] {
+  --bg-color: #1a1b1e;
+  --element-bg-color: #25262b;
+}

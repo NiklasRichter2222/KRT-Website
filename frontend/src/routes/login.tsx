@@ -28,8 +28,8 @@ export const Route = createFileRoute('/login')({
 
 function LoginPage() {
   return (
-    <Center mih="100vh" p="md">
-      <Paper withBorder shadow="md" p="xl" radius="md" w="100%" maw={400}>
+    <Center mih="100vh" p="md" bg="var(--bg-color)">
+      <Paper bg="var(--element-bg-color)" withBorder shadow="md" p="xl" radius="md" w="100%" maw={400}>
         <Stack align="center" gap="md">
           <Avatar src={Icon} size={64} radius="md" />
           <Stack align="center" gap={4}>

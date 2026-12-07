@@ -11,6 +11,8 @@ import type { UpcomingEvent } from './types/types'
 
 function App() {
   const [events, setEvents] = useState<UpcomingEvent[]>([])
+  const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const [timezone, setTimezone] = useState<string>(userTimeZone)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -27,11 +29,11 @@ function App() {
     fetchData()
   }, [])
   return (
-    <Center>
-      <Stack w="clamp(400px, 80%, 1300px)" mih="100vh">
+    <Center bg="var(--bg-color)">
+      <Stack w="clamp(400px, 80%, 1300px)" mih="100vh" gap="var(--vgap)">
         <Header />
-        <FirstLook events={events} />
-        <OpCalendar events={events} />
+        <FirstLook events={events} timezone={timezone} />
+        <OpCalendar events={events} timezone={timezone} setTimezone={setTimezone} userTimeZone={userTimeZone} />
         <Gallery />
         <Videos />
         <Footer />
