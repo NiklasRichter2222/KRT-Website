@@ -17,6 +17,7 @@ dist/
 dist-ssr/
 *.local
 *.tsbuildinfo
+.pnpm-store/
 logs/
 *.log
 npm-debug.log*

@@ -50,6 +50,37 @@ Run from `frontend/`:
 
 ---
 
+## Running with Docker
+
+Pre-built images are published to GitHub Container Registry (`ghcr.io`) on pushes to `main` via `.github/workflows/docker-build.yml`.
+
+1. Copy the example compose and environment files:
+
+```bash
+cp example.docker-compose.yaml docker-compose.yaml
+cp backend/.env.example .env
+```
+
+2. Fill in the secrets and Discord OAuth settings in `.env` (for Docker on port `80`, set `DISCORD_REDIRECT_URI=http://localhost/api/auth/discord/callback`).
+3. Pull and start the containers:
+
+```bash
+docker compose up -d
+```
+
+- **Website & API**: `http://localhost` (Nginx serves the frontend on port `80` and proxies `/api/*` internally to the backend container)
+
+> To persist `events.json` on the host, create an `events.json` file (for example, `cp backend/events.json events.json`) and uncomment the `volumes` section in `docker-compose.yaml`.
+
+To build the images locally instead:
+
+```bash
+docker build -t krt-website-backend ./backend
+docker build -t krt-website-frontend ./frontend
+```
+
+---
+
 ## What Is Where
 
 ```text
