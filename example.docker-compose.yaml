@@ -1,0 +1,19 @@
+services:
+  backend:
+    image: ghcr.io/niklasrichter2222/krt-website-backend:latest
+    env_file:
+      - .env
+    environment:
+      FRONTEND_URL: http://localhost
+    # Optional: persist events.json on the host (create the file before starting)
+    # volumes:
+    #   - ./events.json:/code/events.json
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/niklasrichter2222/krt-website-frontend:latest
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

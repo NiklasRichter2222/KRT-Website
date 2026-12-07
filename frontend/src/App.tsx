@@ -17,7 +17,7 @@ function App() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch('http://localhost:8000/api/events/')
+        const response = await fetch('/api/events/')
         const result = await response.json()
         setEvents(result)
       }

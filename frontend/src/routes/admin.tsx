@@ -12,7 +12,7 @@ import type { UpcomingEvent } from '../types/types'
 export const Route = createFileRoute('/admin')({
   beforeLoad: async () => {
     try {
-      const response = await fetch('http://localhost:8000/api/auth/me', {
+      const response = await fetch('/api/auth/me', {
         credentials: 'include',
       })
       if (!response.ok) {
@@ -39,7 +39,7 @@ function AdminPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch('http://localhost:8000/api/events/')
+        const response = await fetch('/api/events/')
         const result = await response.json()
         setEvents(result)
       }
@@ -73,7 +73,7 @@ function AdminPage() {
     setSaving(true)
     try {
       if (isCreating) {
-        const response = await fetch('http://localhost:8000/api/events/', {
+        const response = await fetch('/api/events/', {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
@@ -86,7 +86,7 @@ function AdminPage() {
       }
       else {
         const response = await fetch(
-          `http://localhost:8000/api/events/?id=${encodeURIComponent(updatedEvent.id)}`,
+          `/api/events/?id=${encodeURIComponent(updatedEvent.id)}`,
           {
             method: 'PUT',
             credentials: 'include',
@@ -115,7 +115,7 @@ function AdminPage() {
     setSaving(true)
     try {
       const response = await fetch(
-        `http://localhost:8000/api/events/?id=${encodeURIComponent(eventToDelete.id)}`,
+        `/api/events/?id=${encodeURIComponent(eventToDelete.id)}`,
         {
           method: 'DELETE',
           credentials: 'include',
