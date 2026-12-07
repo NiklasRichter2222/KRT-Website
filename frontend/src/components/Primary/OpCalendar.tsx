@@ -1,3 +1,4 @@
+import { Paper } from '@mantine/core'
 import { Schedule, type ScheduleEventData, type ScheduleViewLevel } from '@mantine/schedule'
 import dayjs from 'dayjs'
 import { useState } from 'react'
@@ -34,19 +35,21 @@ function OpCalendar({ events, onEventClick }: OpCalendarProps) {
   }
 
   return (
-    <Schedule
-      defaultView="month"
-      date={date}
-      onDateChange={setDate}
-      events={scheduleEvents}
-      onEventClick={onEventClick ? handleEventClick : undefined}
-      monthViewProps={{ viewSelectProps: { views: allowedViews } }}
-      weekViewProps={{
-        viewSelectProps: { views: allowedViews },
-        scrollAreaProps: { mah: 500 },
-        startScrollTime: '08:00:00',
-      }}
-    />
+    <Paper bg="var(--element-bg-color)" bdrs="md" p="md" shadow="sm">
+      <Schedule
+        defaultView="month"
+        date={date}
+        onDateChange={setDate}
+        events={scheduleEvents}
+        onEventClick={onEventClick ? handleEventClick : undefined}
+        monthViewProps={{ viewSelectProps: { views: allowedViews } }}
+        weekViewProps={{
+          viewSelectProps: { views: allowedViews },
+          scrollAreaProps: { mah: 500 },
+          startScrollTime: '08:00:00',
+        }}
+      />
+    </Paper>
   )
 }
 

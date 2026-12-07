@@ -44,7 +44,7 @@ function EditEvent({
 }: EditEventProps) {
   if (!event) {
     return (
-      <Paper withBorder p="lg" radius="md">
+      <Paper bg="var(--element-bg-color)" withBorder p="lg" radius="md">
         <Text c="dimmed" ta="center">
           Select an event to edit.
         </Text>
@@ -77,7 +77,7 @@ function EditEvent({
   }
 
   return (
-    <Paper withBorder p="lg" radius="md">
+    <Paper bg="var(--element-bg-color)" withBorder p="lg" radius="md">
       <form onSubmit={handleSubmit}>
         <Stack gap="md">
           <Group justify="space-between" align="center">
