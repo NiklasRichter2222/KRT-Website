@@ -4,12 +4,10 @@ import { createFileRoute, isRedirect, Link, redirect } from '@tanstack/react-rou
 
 import Icon from '../assets/krt logo.webp'
 
-const API_BASE_URL = 'http://localhost:8000'
-
 export const Route = createFileRoute('/login')({
   beforeLoad: async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      const response = await fetch('/api/auth/me', {
         credentials: 'include',
       })
       if (response.ok) {
@@ -41,7 +39,7 @@ function LoginPage() {
 
           <Button
             component="a"
-            href={`${API_BASE_URL}/api/auth/discord/login`}
+            href="/api/auth/discord/login"
             fullWidth
             size="md"
             leftSection={<IconBrandDiscord size={20} />}
