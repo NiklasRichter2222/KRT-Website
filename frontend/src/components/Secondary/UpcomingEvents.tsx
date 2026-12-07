@@ -1,22 +1,18 @@
 import { Badge, Card, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import dayjs from 'dayjs'
 
-interface FirstLookProps {
+import type { UpcomingEvent } from '../../types/types'
+
+interface UpcomingEventsProps {
   events: UpcomingEvent[]
-}
-interface UpcomingEvent {
-  id: string
-  title: string
-  description: string
-  start: string // YYYY-MM-DD HH:mm:ss
-  color: string
+  timezone: string
 }
 
-function DimmingBackground({ events }: FirstLookProps) {
+function UpcomingEvents({ events, timezone }: UpcomingEventsProps) {
   // Always pick the next 3 upcoming events, regardless of how far out they are
   const nextThreeEvents = events
-    .filter(event => dayjs(event.start).isAfter(dayjs()))
-    .sort((a, b) => dayjs(a.start).valueOf() - dayjs(b.start).valueOf())
+    .filter(event => dayjs.utc(event.start).isAfter(dayjs()))
+    .sort((a, b) => dayjs.utc(a.start).valueOf() - dayjs.utc(b.start).valueOf())
     .slice(0, 3)
 
   return (
@@ -38,7 +34,7 @@ function DimmingBackground({ events }: FirstLookProps) {
                       {event.title}
                     </Text>
                     <Badge color={event.color} variant="light" size="sm">
-                      {dayjs(event.start).format('MMM D, HH:mm')}
+                      {dayjs.utc(event.start).tz(timezone).format('MMM D, HH:mm')}
                     </Badge>
                   </Group>
                   <Text size="xs" c="dimmed" lineClamp={2}>
@@ -52,4 +48,4 @@ function DimmingBackground({ events }: FirstLookProps) {
   )
 }
 
-export default DimmingBackground
+export default UpcomingEvents
