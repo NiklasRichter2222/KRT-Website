@@ -141,7 +141,7 @@ function AdminPage() {
   }
 
   return (
-    <Center>
+    <Center bg="var(--bg-color)">
       <Stack w="clamp(400px, 80%, 1300px)" mih="100vh">
         <AdminHeader />
         <Group justify="flex-end">

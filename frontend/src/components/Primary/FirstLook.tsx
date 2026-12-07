@@ -1,8 +1,8 @@
 import {
-  Box,
   Button,
   Grid,
   Group,
+  Paper,
   Stack,
   Text,
   Title,
@@ -11,24 +11,21 @@ import {
 
 import Background from '../../assets/20E71C1.jpg'
 import { config } from '../../config'
+import type { UpcomingEvent } from '../../types/types'
 import DimmingBackground from '../Secondary/DimmingBackground'
 import UpcomingEvents from '../Secondary/UpcomingEvents'
+
 interface FirstLookProps {
   events: UpcomingEvent[]
-}
-interface UpcomingEvent {
-  id: string
-  title: string
-  description: string
-  start: string // YYYY-MM-DD HH:mm:ss
-  color: string
+  timezone: string
 }
 
-function FirstLook({ events }: FirstLookProps) {
+function FirstLook({ events, timezone }: FirstLookProps) {
   const colorScheme = useComputedColorScheme()
 
   return (
-    <Box w="100%">
+    <Paper w="100%" bg="var(--element-bg-color)" bdrs="md" shadow="sm" style={{ overflow: 'hidden' }}>
+
       <DimmingBackground
         src={Background}
         w="100%"
@@ -50,7 +47,7 @@ function FirstLook({ events }: FirstLookProps) {
 
             {/* Right column: Next 3 upcoming events */}
             <Grid.Col span={{ base: 12, md: 5 }}>
-              <UpcomingEvents events={events} />
+              <UpcomingEvents events={events} timezone={timezone} />
             </Grid.Col>
           </Grid>
 
@@ -77,7 +74,7 @@ function FirstLook({ events }: FirstLookProps) {
           </Group>
         </Stack>
       </DimmingBackground>
-    </Box>
+    </Paper>
   )
 }
 
