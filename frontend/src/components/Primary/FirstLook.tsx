@@ -10,7 +10,6 @@ import {
 } from '@mantine/core'
 
 import Background from '../../assets/20E71C1.jpg'
-import { config } from '../../config'
 import type { UpcomingEvent } from '../../types/types'
 import DimmingBackground from '../Secondary/DimmingBackground'
 import UpcomingEvents from '../Secondary/UpcomingEvents'
@@ -18,9 +17,10 @@ import UpcomingEvents from '../Secondary/UpcomingEvents'
 interface FirstLookProps {
   events: UpcomingEvent[]
   timezone: string
+  dclink: string
 }
 
-function FirstLook({ events, timezone }: FirstLookProps) {
+function FirstLook({ events, timezone, dclink }: FirstLookProps) {
   const colorScheme = useComputedColorScheme()
 
   return (
@@ -56,7 +56,7 @@ function FirstLook({ events, timezone }: FirstLookProps) {
             <Button
               size="lg"
               component="a"
-              href={config.dclink}
+              href={dclink}
               target="_blank"
               rel="noopener noreferrer"
             >

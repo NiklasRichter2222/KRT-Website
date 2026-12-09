@@ -3,9 +3,12 @@ import { IconBrightness } from '@tabler/icons-react'
 import { Link } from '@tanstack/react-router'
 
 import Icon from '../../assets/krt logo.webp'
-import { config } from '../../config'
 
-function Header() {
+interface HeaderProps {
+  dclink: string
+}
+
+function Header({ dclink }: HeaderProps) {
   const computedColorScheme = useComputedColorScheme('light')
   const { setColorScheme } = useMantineColorScheme()
   return (
@@ -19,7 +22,7 @@ function Header() {
           <Group justify="space-between" gap="sm">
             <Button
               component="a"
-              href={config.dclink}
+              href={dclink}
               target="_blank"
               rel="noopener noreferrer"
             >

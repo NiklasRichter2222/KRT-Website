@@ -8,6 +8,7 @@ function YtEmbedd({ link }: YtEmbeddProps) {
   return (
     <AspectRatio
       ratio={16 / 9}
+      w="100%"
       maw={800}
       mx="auto"
       style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden' }}

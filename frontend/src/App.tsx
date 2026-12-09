@@ -11,6 +11,7 @@ import type { UpcomingEvent } from './types/types'
 
 function App() {
   const [events, setEvents] = useState<UpcomingEvent[]>([])
+  const [dclink, setDclink] = useState<string>('')
   const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const [timezone, setTimezone] = useState<string>(userTimeZone)
 
@@ -28,11 +29,25 @@ function App() {
 
     fetchData()
   }, [])
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch('/api/config/dclink')
+        const result = await response.json()
+        setDclink(result)
+      }
+      catch (error) {
+        console.error('Error fetching data:', error)
+      }
+    }
+
+    fetchData()
+  }, [])
   return (
     <Center bg="var(--bg-color)">
       <Stack w="clamp(400px, 80%, 1300px)" mih="100vh" gap="var(--vgap)">
-        <Header />
-        <FirstLook events={events} timezone={timezone} />
+        <Header dclink={dclink} />
+        <FirstLook events={events} timezone={timezone} dclink={dclink} />
         <OpCalendar events={events} timezone={timezone} setTimezone={setTimezone} userTimeZone={userTimeZone} />
         <Gallery />
         <Videos />

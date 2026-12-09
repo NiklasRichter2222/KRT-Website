@@ -16,6 +16,10 @@ services:
       FRONTEND_URL: http://localhost
       # Set to true when serving behind HTTPS in production
       COOKIE_SECURE: "false"
+      # Public Discord invite link
+      DISCORD_LINK: https://discord.gg/your-invite
+      # Comma-separated YouTube embed URLs displayed in the Videos section
+      YT_LINKS: https://www.youtube.com/embed/FcbwVXk83U8
     # Optional: persist events.json on the host (create the file before starting)
     # volumes:
     #   - ./events.json:/code/events.json
