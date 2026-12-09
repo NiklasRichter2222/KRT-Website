@@ -1,17 +1,35 @@
 import { Carousel } from '@mantine/carousel'
 import { AspectRatio, Image, Paper } from '@mantine/core'
 import Autoplay from 'embla-carousel-autoplay'
-import { useState } from 'react'
-
-const imageModules = import.meta.glob('../../assets/gallery/*.{png,jpg,jpeg,webp}', {
-  eager: true,
-  import: 'default',
-}) as Record<string, string>
-
-const images = Object.values(imageModules)
+import { useEffect, useState } from 'react'
 
 function Gallery() {
   const [autoplay] = useState(() => Autoplay({ delay: 2000 }))
+  const [images, setImages] = useState<string[]>([])
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch('/api/images/gallery')
+        if (!response.ok) {
+          throw new Error(`Failed to fetch gallery images: ${response.status}`)
+        }
+        const result = await response.json()
+        if (Array.isArray(result)) {
+          setImages(result)
+        }
+      }
+      catch (error) {
+        console.error('Error fetching gallery images:', error)
+      }
+    }
+
+    fetchData()
+  }, [])
+
+  if (images.length === 0) {
+    return null
+  }
 
   return (
     <Paper w="100%" bg="var(--bg-color)" bdrs="md" shadow="sm" style={{ overflow: 'hidden' }}>

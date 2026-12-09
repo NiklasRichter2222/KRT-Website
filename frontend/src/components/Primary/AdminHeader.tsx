@@ -2,8 +2,6 @@ import { Avatar, Box, Button, Center, Group, useComputedColorScheme, useMantineC
 import { IconBrightness } from '@tabler/icons-react'
 import { Link, useNavigate } from '@tanstack/react-router'
 
-import Icon from '../../assets/krt logo.webp'
-
 function AdminHeader() {
   const computedColorScheme = useComputedColorScheme('light')
   const { setColorScheme } = useMantineColorScheme()
@@ -32,7 +30,7 @@ function AdminHeader() {
       <Center h="100%" w="100%">
         <Group justify="space-between" gap="xl" w="100%">
           <Group justify="space-between" gap="xl">
-            <Avatar src={Icon} radius="md" />
+            <Avatar src="/api/images/logo" radius="md" />
             <h1>Knights of the Round Table</h1>
           </Group>
           <Group justify="space-between" gap="sm">

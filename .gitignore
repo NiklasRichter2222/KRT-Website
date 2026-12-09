@@ -41,3 +41,4 @@ Thumbs.db
 *.swo
 *~
 docker-compose.yaml
+backend/static/

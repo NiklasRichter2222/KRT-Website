@@ -2,8 +2,6 @@ import { Avatar, Button, Center, Paper, Stack, Text, Title } from '@mantine/core
 import { IconBrandDiscord } from '@tabler/icons-react'
 import { createFileRoute, isRedirect, Link, redirect } from '@tanstack/react-router'
 
-import Icon from '../assets/krt logo.webp'
-
 export const Route = createFileRoute('/login')({
   beforeLoad: async () => {
     try {
@@ -29,7 +27,7 @@ function LoginPage() {
     <Center mih="100vh" p="md" bg="var(--bg-color)">
       <Paper bg="var(--element-bg-color)" withBorder shadow="md" p="xl" radius="md" w="100%" maw={400}>
         <Stack align="center" gap="md">
-          <Avatar src={Icon} size={64} radius="md" />
+          <Avatar src="/api/images/logo" size={64} radius="md" />
           <Stack align="center" gap={4}>
             <Title order={2}>Admin Login</Title>
             <Text c="dimmed" size="sm" ta="center">

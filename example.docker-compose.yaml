@@ -19,10 +19,16 @@ services:
       # Public Discord invite link
       DISCORD_LINK: https://discord.gg/your-invite
       # Comma-separated YouTube embed URLs displayed in the Videos section
-      YT_LINKS: https://www.youtube.com/embed/FcbwVXk83U8
-    # Optional: persist events.json on the host (create the file before starting)
-    # volumes:
-    #   - ./events.json:/code/events.json
+      YT_LINKS: https://www.youtube.com/embed/FcbwVXk83U8,https:...
+      # Filename of the background image inside the mounted images folder
+      BACKGROUND_IMAGE: background.jpg
+      # Filename of the logo image inside the mounted images folder
+      LOGO_IMAGE: logo.png
+    volumes:
+      # Host folder containing static images (background image, logo image, and gallery/ subfolder)
+      - ./images:/code/static/images
+      # Optional: persist events.json on the host (create the file before starting)
+      # - ./events.json:/code/events.json
     restart: unless-stopped
 
   frontend:

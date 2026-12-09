@@ -9,7 +9,6 @@ import {
   useComputedColorScheme,
 } from '@mantine/core'
 
-import Background from '../../assets/20E71C1.jpg'
 import type { UpcomingEvent } from '../../types/types'
 import DimmingBackground from '../Secondary/DimmingBackground'
 import UpcomingEvents from '../Secondary/UpcomingEvents'
@@ -27,7 +26,7 @@ function FirstLook({ events, timezone, dclink }: FirstLookProps) {
     <Paper w="100%" bg="var(--element-bg-color)" bdrs="md" shadow="sm" style={{ overflow: 'hidden' }}>
 
       <DimmingBackground
-        src={Background}
+        src="/api/images/background"
         w="100%"
         h="600px"
         dimOpacity={colorScheme === 'dark' ? 0.5 : 0}
