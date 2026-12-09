@@ -20,25 +20,22 @@ def get_events():
     """
     Returns all events.
     """
-    events = load_events()
-    if not events:
-        raise HTTPException(status_code=404, detail="No events found")
-    return events
+    return load_events()
 
 
 # ------------------------------------------
-def modify_event(id, event_data):
-    try:
-        with open("events.json", "r") as file:
-            data = json.load(file)
-            for event in data:
-                if event["id"] == id:
-                    event.update(event_data)
-        with open("events.json", "w") as file:
-            json.dump(data, file)
-        return data
-    except (FileNotFoundError, json.JSONDecodeError):
-        return []
+def modify_event(id: str, event_data: dict):
+    data = load_events()
+    updated = False
+    for event in data:
+        if event.get("id") == id:
+            event.update(event_data)
+            updated = True
+    if not updated:
+        return None
+    with open("events.json", "w") as file:
+        json.dump(data, file)
+    return data
 
 
 @router.put("/", dependencies=[Depends(require_user_or_bot)])
@@ -46,23 +43,19 @@ def update_event(id: str, event_data: dict):
     """
     Updates an event.
     """
-    events = load_events(id, event_data)
-    if not events:
-        raise HTTPException(status_code=404, detail="No events found")
+    events = modify_event(id, event_data)
+    if events is None:
+        raise HTTPException(status_code=404, detail="Event not found")
     return events
 
 
 # ------------------------------------------
 def add_events(event_data: dict):
-    try:
-        with open("events.json", "r") as file:
-            data = json.load(file)
-        data.append(event_data)
-        with open("events.json", "w") as file:
-            json.dump(data, file)
-        return data
-    except (FileNotFoundError, json.JSONDecodeError):
-        return []
+    data = load_events()
+    data.append(event_data)
+    with open("events.json", "w") as file:
+        json.dump(data, file)
+    return data
 
 
 @router.post("/", dependencies=[Depends(require_user_or_bot)])
@@ -70,33 +63,26 @@ def add_event(event_data: dict):
     """
     Adds a new event.
     """
-    events = load_events(event_data)
-    if not events:
-        raise HTTPException(status_code=404, detail="No events found")
-    return events
+    return add_events(event_data)
 
 
 # ------------------------------------------
-def delete_events(id):
-    try:
-        with open("events.json", "r") as file:
-            data = json.load(file)
-            for event in data:
-                if event["id"] == id:
-                    data.remove(event)
-        with open("events.json", "w") as file:
-            json.dump(data, file)
-        return data
-    except (FileNotFoundError, json.JSONDecodeError):
-        return []
+def delete_events(id: str):
+    data = load_events()
+    new_data = [event for event in data if event.get("id") != id]
+    if len(new_data) == len(data):
+        return None
+    with open("events.json", "w") as file:
+        json.dump(new_data, file)
+    return new_data
 
 
 @router.delete("/", dependencies=[Depends(require_user_or_bot)])
-def delete_event(id: int):
+def delete_event(id: str):
     """
     Deletes an event.
     """
-    events = load_events(IndexError)
-    if not events:
-        raise HTTPException(status_code=404, detail="No events found")
+    events = delete_events(id)
+    if events is None:
+        raise HTTPException(status_code=404, detail="Event not found")
     return events
