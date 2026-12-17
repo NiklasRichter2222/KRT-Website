@@ -1,7 +1,10 @@
-import { Button, ColorInput, Group, Paper, Stack, Text, Textarea, TextInput, Title } from '@mantine/core'
+import { Button, ColorInput, Group, Image, Paper, parseThemeColor, Stack, Text, Textarea, TextInput, Title, useMantineTheme } from '@mantine/core'
 import { DateTimePicker } from '@mantine/dates'
+import { Dropzone, type DropzoneProps, type FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone'
+import { notifications } from '@mantine/notifications'
+import { IconPhoto, IconUpload, IconX } from '@tabler/icons-react'
 import dayjs from 'dayjs'
-import type { FormEvent } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 
 import type { UpcomingEvent } from '../../types/types'
 
@@ -13,6 +16,7 @@ export interface EditEventProps {
   onCancel?: () => void
   loading?: boolean
   isNew?: boolean
+  dropzoneProps?: Partial<DropzoneProps>
 }
 
 const COLOR_SWATCHES = [
@@ -41,7 +45,21 @@ function EditEvent({
   onCancel,
   loading = false,
   isNew = false,
+  dropzoneProps,
 }: EditEventProps) {
+  const theme = useMantineTheme()
+  const [preview, setPreview] = useState<{ eventId: string, url: string } | null>(null)
+  const [uploading, setUploading] = useState(false)
+
+  // Clean up object URL when component unmounts or a new file is selected
+  useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview.url)
+      }
+    }
+  }, [preview])
+
   if (!event) {
     return (
       <Paper bg="var(--element-bg-color)" withBorder p="lg" radius="md">
@@ -52,6 +70,9 @@ function EditEvent({
     )
   }
 
+  const previewUrl = preview?.eventId === event.id ? preview.url : null
+  const colorValue = event.color ? parseThemeColor({ color: event.color, theme }).value : ''
+
   const updateField = <K extends keyof UpcomingEvent>(
     field: K,
     value: UpcomingEvent[K],
@@ -60,6 +81,50 @@ function EditEvent({
       ...event,
       [field]: value,
     })
+  }
+
+  const handleDrop = async (droppedFiles: FileWithPath[]) => {
+    const file = droppedFiles[0]
+    if (!file) return
+
+    const objectUrl = URL.createObjectURL(file)
+    setPreview({ eventId: event.id, url: objectUrl })
+    setUploading(true)
+
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const response = await fetch('/api/images/op', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) {
+        throw new Error(`Upload failed (${response.status})`)
+      }
+
+      const data: { imageid: string } = await response.json()
+
+      updateField('imageid', data.imageid)
+
+      notifications.show({
+        color: 'green',
+        title: 'Image Uploaded',
+        message: 'Event image saved successfully.',
+      })
+    }
+    catch (err) {
+      setPreview(null)
+      notifications.show({
+        color: 'red',
+        title: 'Error Uploading File',
+        message: err instanceof Error ? err.message : 'Could not upload the selected image.',
+      })
+    }
+    finally {
+      setUploading(false)
+    }
   }
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -75,6 +140,9 @@ function EditEvent({
       onChange(null)
     }
   }
+
+  // Show local preview while/after uploading, or existing saved image if present
+  const displayedImage = previewUrl ?? (event.imageid ? `/api/images/op/${encodeURIComponent(event.imageid)}` : undefined)
 
   return (
     <Paper bg="var(--element-bg-color)" withBorder p="lg" radius="md">
@@ -127,11 +195,62 @@ function EditEvent({
             />
           </Group>
 
+          <Dropzone
+            multiple={false}
+            maxFiles={1}
+            loading={uploading}
+            onDrop={handleDrop}
+            onReject={() => {
+              notifications.show({
+                color: 'red',
+                title: 'Error Uploading File',
+                message: 'The image you selected could not be uploaded.',
+              })
+            }}
+            maxSize={5 * 1024 ** 2}
+            accept={IMAGE_MIME_TYPE}
+            {...dropzoneProps}
+          >
+            {displayedImage
+              ? (
+                  <Image
+                    src={displayedImage}
+                    alt="Uploaded preview"
+                    mah={220}
+                    fit="contain"
+                    radius="sm"
+                    style={{ pointerEvents: 'none' }}
+                  />
+                )
+              : (
+                  <Group justify="center" gap="xl" mih={50} style={{ pointerEvents: 'none' }}>
+                    <Dropzone.Accept>
+                      <IconUpload size={52} color="var(--mantine-color-blue-6)" stroke={1.5} />
+                    </Dropzone.Accept>
+                    <Dropzone.Reject>
+                      <IconX size={52} color="var(--mantine-color-red-6)" stroke={1.5} />
+                    </Dropzone.Reject>
+                    <Dropzone.Idle>
+                      <IconPhoto size={52} color="var(--mantine-color-dimmed)" stroke={1.5} />
+                    </Dropzone.Idle>
+
+                    <div>
+                      <Text size="xl" inline>
+                        Drag an image here or click to select a file
+                      </Text>
+                      <Text size="sm" c="dimmed" inline mt={7}>
+                        File should not exceed 5 MB
+                      </Text>
+                    </div>
+                  </Group>
+                )}
+          </Dropzone>
+
           <ColorInput
             label="Color"
             placeholder="Pick event color"
             swatches={COLOR_SWATCHES}
-            value={event.color}
+            value={colorValue}
             onChange={value => updateField('color', value)}
           />
 
@@ -152,12 +271,12 @@ function EditEvent({
             <Group gap="sm">
               <Button
                 variant="subtle"
-                disabled={loading}
+                disabled={loading || uploading}
                 onClick={handleCancel}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={loading}>
+              <Button type="submit" loading={loading} disabled={uploading}>
                 {isNew ? 'Create Event' : 'Save Changes'}
               </Button>
             </Group>

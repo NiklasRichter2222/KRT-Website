@@ -10,7 +10,6 @@ import EventDetails from './EventDetails'
 interface OpCalendarProps {
   events: UpcomingEvent[]
   onEventClick?: (event: UpcomingEvent) => void
-  onEventHover?: (event: UpcomingEvent) => void
   timezone?: string
   setTimezone?: (tz: string) => void
   userTimeZone?: string
@@ -18,7 +17,7 @@ interface OpCalendarProps {
 
 const allowedViews: ScheduleViewLevel[] = ['week', 'month']
 
-function OpCalendar({ events, onEventClick, onEventHover, timezone, setTimezone, userTimeZone }: OpCalendarProps) {
+function OpCalendar({ events, onEventClick, timezone, setTimezone, userTimeZone }: OpCalendarProps) {
   const defaultUserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const [internalTimezone, setInternalTimezone] = useState<string>(defaultUserTimeZone)
   const [view, setView] = useState<ScheduleViewLevel>('month')
@@ -40,7 +39,10 @@ function OpCalendar({ events, onEventClick, onEventHover, timezone, setTimezone,
       start: start.format('YYYY-MM-DD HH:mm:ss'),
       end: end.format('YYYY-MM-DD HH:mm:ss'),
       color: event.color,
-      payload: { description: event.description },
+      payload: {
+        description: event.description,
+        imageid: event.imageid,
+      },
     }
   })
 
@@ -54,20 +56,11 @@ function OpCalendar({ events, onEventClick, onEventHover, timezone, setTimezone,
     }
   }
 
-  const handleEventHover = (scheduleEvent: ScheduleEventData) => {
-    if (!onEventHover) {
-      return
-    }
-    const matched = events.find(event => event.id === String(scheduleEvent.id))
-    if (matched) {
-      onEventHover(matched)
-    }
-  }
-
   const renderEvent: ScheduleEventProps['renderEvent'] = (event, props) => (
     <EventDetails
       title={event.title}
       text={event.payload?.description ?? 'No description'}
+      imageid={event.payload?.imageid}
       eventProps={props}
     />
   )

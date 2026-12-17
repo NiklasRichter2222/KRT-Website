@@ -5,4 +5,5 @@ export interface UpcomingEvent {
   start: string // YYYY-MM-DD HH:mm:ss
   end?: string // YYYY-MM-DD HH:mm:ss
   color: string
+  imageid?: string
 }
