@@ -3,9 +3,12 @@ import '@mantine/dates/styles.css'
 import '@mantine/carousel/styles.css'
 import '@mantine/carousel/styles.css'
 import '@mantine/schedule/styles.css'
+import '@mantine/dropzone/styles.css'
+import '@mantine/notifications/styles.css'
 import './global.css'
 
 import { createTheme, type MantineColorsTuple, MantineProvider, virtualColor } from '@mantine/core'
+import { Notifications } from '@mantine/notifications'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import dayjs from 'dayjs'
 import timezonePlugin from 'dayjs/plugin/timezone'
@@ -70,6 +73,8 @@ export const theme = createTheme({
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={theme} defaultColorScheme="auto">
+      <Notifications />
+
       <RouterProvider router={router} />
     </MantineProvider>
   </StrictMode>,

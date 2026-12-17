@@ -1,10 +1,11 @@
 import { Paper } from '@mantine/core'
-import { Schedule, type ScheduleEventData, type ScheduleViewLevel } from '@mantine/schedule'
+import { Schedule, type ScheduleEventData, type ScheduleEventProps, type ScheduleViewLevel } from '@mantine/schedule'
 import dayjs from 'dayjs'
 import { useState } from 'react'
 
 import type { UpcomingEvent } from '../../types/types'
 import OpCalendarBar from '../Secondary/OpCalendarBar'
+import EventDetails from './EventDetails'
 
 interface OpCalendarProps {
   events: UpcomingEvent[]
@@ -38,7 +39,10 @@ function OpCalendar({ events, onEventClick, timezone, setTimezone, userTimeZone 
       start: start.format('YYYY-MM-DD HH:mm:ss'),
       end: end.format('YYYY-MM-DD HH:mm:ss'),
       color: event.color,
-      payload: { description: event.description },
+      payload: {
+        description: event.description,
+        imageid: event.imageid,
+      },
     }
   })
 
@@ -52,6 +56,15 @@ function OpCalendar({ events, onEventClick, timezone, setTimezone, userTimeZone 
     }
   }
 
+  const renderEvent: ScheduleEventProps['renderEvent'] = (event, props) => (
+    <EventDetails
+      title={event.title}
+      text={event.payload?.description ?? 'No description'}
+      imageid={event.payload?.imageid}
+      eventProps={props}
+    />
+  )
+
   return (
     <Paper bg="var(--element-bg-color)" bdrs="md" p="md" shadow="sm">
       <OpCalendarBar userTimeZone={activeUserTimeZone} allowedViews={allowedViews} view={view} setView={setView} timezone={activeTimezone} setTimezone={handleSetTimezone} date={date} setDate={setDate} />
@@ -62,9 +75,10 @@ function OpCalendar({ events, onEventClick, timezone, setTimezone, userTimeZone 
         onDateChange={setDate}
         events={scheduleEvents}
         onEventClick={onEventClick ? handleEventClick : undefined}
-        monthViewProps={{ withHeader: false }}
+        monthViewProps={{ withHeader: false, renderEvent }}
         weekViewProps={{
           withHeader: false,
+          renderEvent,
           scrollAreaProps: { mah: 500 },
           startScrollTime: '08:00:00',
         }}
