@@ -1,8 +1,9 @@
 import os
+import uuid
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
 router = APIRouter(prefix="/images", tags=["images"])
@@ -72,4 +73,55 @@ def get_gallery_image(filename: str):
         raise HTTPException(status_code=400, detail="Invalid gallery image path")
     if not image_path.is_file() or image_path.suffix.lower() not in ALLOWED_EXTENSIONS:
         raise HTTPException(status_code=404, detail="Gallery image not found")
+    return FileResponse(image_path)
+
+
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
+
+MIME_TO_EXT = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+    "image/avif": ".avif",
+}
+
+
+@router.post("/op")
+async def add_op_image(file: UploadFile = File(...)):
+    """Upload and save a single image file to the events subfolder."""
+    ext = Path(file.filename or "").suffix.lower() or MIME_TO_EXT.get(
+        file.content_type or "", ""
+    )
+    if ext not in ALLOWED_EXTENSIONS:
+        raise HTTPException(status_code=400, detail="Unsupported image type")
+
+    contents = await file.read()
+    if len(contents) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File exceeds 5 MB limit")
+
+    events_dir = (_get_images_dir() / "events").resolve()
+    events_dir.mkdir(parents=True, exist_ok=True)
+
+    imageid = f"{uuid.uuid4()}{ext}"
+    image_path = (events_dir / imageid).resolve()
+
+    if not image_path.is_relative_to(events_dir):
+        raise HTTPException(status_code=400, detail="Invalid image path")
+
+    image_path.write_bytes(contents)
+
+    return {"imageid": imageid}
+
+
+@router.get("/op/{imageid}")
+def get_op_image(imageid: str):
+    """Serve a single image file from the events subfolder."""
+    events_dir = (_get_images_dir() / "events").resolve()
+    image_path = (events_dir / imageid).resolve()
+
+    if not image_path.is_relative_to(events_dir):
+        raise HTTPException(status_code=400, detail="Invalid image path")
+    if not image_path.is_file() or image_path.suffix.lower() not in ALLOWED_EXTENSIONS:
+        raise HTTPException(status_code=404, detail="Image not found")
     return FileResponse(image_path)
