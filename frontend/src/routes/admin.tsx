@@ -145,7 +145,7 @@ function AdminPage() {
 
   return (
     <Center bg="var(--bg-color)">
-      <Stack w="clamp(400px, 80%, 1300px)" mih="100vh">
+      <Stack w={{ base: '100%', sm: 'clamp(400px, 80%, 1300px)' }} px={{ base: 'xs', sm: 0 }} miw={0} mih="100vh">
         <AdminHeader />
         <Group justify="flex-end">
           <Button leftSection={<IconPlus size={18} />} onClick={handleAddEvent}>

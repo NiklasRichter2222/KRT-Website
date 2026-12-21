@@ -1,4 +1,4 @@
-import { Button, ColorInput, Group, Image, Paper, parseThemeColor, Stack, Text, Textarea, TextInput, Title, useMantineTheme } from '@mantine/core'
+import { Button, ColorInput, Group, Image, Paper, parseThemeColor, SimpleGrid, Stack, Text, Textarea, TextInput, Title, useMantineTheme } from '@mantine/core'
 import { DateTimePicker } from '@mantine/dates'
 import { Dropzone, type DropzoneProps, type FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone'
 import { notifications } from '@mantine/notifications'
@@ -174,7 +174,7 @@ function EditEvent({
             onChange={e => updateField('description', e.currentTarget.value)}
           />
 
-          <Group grow align="flex-start">
+          <SimpleGrid cols={{ base: 1, sm: 2 }}>
             <DateTimePicker
               label="Start"
               placeholder="Pick start date and time"
@@ -193,7 +193,7 @@ function EditEvent({
               onChange={value =>
                 updateField('end', value ? formatDateTime(value) : undefined)}
             />
-          </Group>
+          </SimpleGrid>
 
           <Dropzone
             multiple={false}

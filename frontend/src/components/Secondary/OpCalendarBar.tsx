@@ -25,7 +25,7 @@ function OpCalendarBar({ view, setView, timezone, setTimezone, date, setDate, al
     <Box bg="var(--element-bg-color)" bdrs="md">
 
       <ScheduleHeader>
-        <Group justify="space-between" w="100%">
+        <Group justify="space-between" w="100%" gap="xs">
           <Group gap="4">
             <ScheduleHeader.Previous onClick={() => step(-1)} />
             <OpCalendarBarModal date={date} setDate={setDate} view={view} />
@@ -34,7 +34,7 @@ function OpCalendarBar({ view, setView, timezone, setTimezone, date, setDate, al
               onClick={() => setDate(dayjs().format('YYYY-MM-DD') as DateStringValue)}
             />
           </Group>
-          <Group gap="md">
+          <Group gap="xs">
             <Group gap="4">
               <Button
                 size="xs"

@@ -48,7 +48,7 @@ function App() {
   }, [])
   return (
     <Center bg="var(--bg-color)">
-      <Stack w="clamp(400px, 80%, 1300px)" mih="100vh" gap="var(--vgap)">
+      <Stack w={{ base: '100%', sm: 'clamp(400px, 80%, 1300px)' }} px={{ base: 'xs', sm: 0 }} miw={0} mih="100vh" gap="var(--vgap)">
         <Header dclink={dclink} />
         <FirstLook events={events} timezone={timezone} dclink={dclink} />
         <OpCalendar events={events} timezone={timezone} setTimezone={setTimezone} userTimeZone={userTimeZone} />

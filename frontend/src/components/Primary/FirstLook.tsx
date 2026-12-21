@@ -28,10 +28,10 @@ function FirstLook({ events, timezone, dclink }: FirstLookProps) {
       <DimmingBackground
         src="/api/images/background"
         w="100%"
-        h="600px"
+        mih={{ base: 'auto', md: 600 }}
         dimOpacity={colorScheme === 'dark' ? 0.5 : 0}
       >
-        <Stack justify="space-between" h="100%" w="100%" p="xl" pt="125px">
+        <Stack justify="space-between" mih={{ base: 'auto', md: 600 }} w="100%" p={{ base: 'md', sm: 'xl' }} pt={{ base: 'lg', md: '125px' }} gap="lg">
           <Grid align="center" w="100%">
             {/* Left column: Hero text */}
             <Grid.Col span={{ base: 12, md: 7 }}>

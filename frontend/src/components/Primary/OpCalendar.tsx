@@ -1,4 +1,4 @@
-import { Paper } from '@mantine/core'
+import { Box, Paper } from '@mantine/core'
 import { Schedule, type ScheduleEventData, type ScheduleEventProps, type ScheduleViewLevel } from '@mantine/schedule'
 import dayjs from 'dayjs'
 import { useState } from 'react'
@@ -66,23 +66,25 @@ function OpCalendar({ events, onEventClick, timezone, setTimezone, userTimeZone 
   )
 
   return (
-    <Paper bg="var(--element-bg-color)" bdrs="md" p="md" shadow="sm">
+    <Paper bg="var(--element-bg-color)" bdrs="md" p={{ base: 'xs', sm: 'md' }} shadow="sm">
       <OpCalendarBar userTimeZone={activeUserTimeZone} allowedViews={allowedViews} view={view} setView={setView} timezone={activeTimezone} setTimezone={handleSetTimezone} date={date} setDate={setDate} />
-      <Schedule
-        view={view}
-        onViewChange={setView}
-        date={date}
-        onDateChange={setDate}
-        events={scheduleEvents}
-        onEventClick={onEventClick ? handleEventClick : undefined}
-        monthViewProps={{ withHeader: false, renderEvent }}
-        weekViewProps={{
-          withHeader: false,
-          renderEvent,
-          scrollAreaProps: { mah: 500 },
-          startScrollTime: '08:00:00',
-        }}
-      />
+      <Box style={{ overflowX: 'auto' }}>
+        <Schedule
+          view={view}
+          onViewChange={setView}
+          date={date}
+          onDateChange={setDate}
+          events={scheduleEvents}
+          onEventClick={onEventClick ? handleEventClick : undefined}
+          monthViewProps={{ withHeader: false, renderEvent }}
+          weekViewProps={{
+            withHeader: false,
+            renderEvent,
+            scrollAreaProps: { mah: 500 },
+            startScrollTime: '08:00:00',
+          }}
+        />
+      </Box>
     </Paper>
   )
 }

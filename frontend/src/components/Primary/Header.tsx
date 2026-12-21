@@ -10,15 +10,15 @@ function Header({ dclink }: HeaderProps) {
   const computedColorScheme = useComputedColorScheme('light')
   const { setColorScheme } = useMantineColorScheme()
   return (
-    <Box w="100%" h="100px">
-      <Center h="100%" w="100%">
-        <Group justify="space-between" gap="xl" w="100%">
-          <Group justify="space-between" gap="xl">
+    <Box w="100%" mih={{ base: 'auto', sm: 100 }} py={{ base: 'sm', sm: 0 }}>
+      <Center mih="inherit" w="100%">
+        <Group justify="space-between" gap="sm" w="100%">
+          <Group gap="sm" wrap="nowrap">
             <Avatar
               src="/api/images/logo"
               radius="md"
             />
-            <h1>Knights of the Round Table</h1>
+            <h1 style={{ margin: 0, fontSize: 'clamp(1.15rem, 4vw, 2rem)', lineHeight: 1.2 }}>Knights of the Round Table</h1>
           </Group>
           <Group justify="space-between" gap="sm">
             <Button
