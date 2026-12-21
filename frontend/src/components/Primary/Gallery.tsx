@@ -1,11 +1,14 @@
 import { Carousel } from '@mantine/carousel'
-import { AspectRatio, Image, Paper } from '@mantine/core'
+import { AspectRatio, Image, Paper, UnstyledButton } from '@mantine/core'
 import Autoplay from 'embla-carousel-autoplay'
 import { useEffect, useState } from 'react'
+
+import ImagePreviewModal from '../Secondary/ImagePreviewModal'
 
 function Gallery() {
   const [autoplay] = useState(() => Autoplay({ delay: 2000 }))
   const [images, setImages] = useState<string[]>([])
+  const [selectedImage, setSelectedImage] = useState<{ src: string, alt: string } | null>(null)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -27,41 +30,70 @@ function Gallery() {
     fetchData()
   }, [])
 
+  const handleOpenImage = (src: string, index: number) => {
+    autoplay.stop()
+    setSelectedImage({ src, alt: `Gallery image ${index + 1}` })
+  }
+
+  const handleCloseImage = () => {
+    setSelectedImage(null)
+    autoplay.play()
+  }
+
   if (images.length === 0) {
     return null
   }
 
   return (
-    <Paper w="100%" bg="var(--bg-color)" bdrs="md" shadow="sm" style={{ overflow: 'hidden' }}>
+    <>
+      <Paper w="100%" bg="var(--bg-color)" bdrs="md" shadow="sm" style={{ overflow: 'hidden' }}>
+        <Carousel
+          id="gallery"
+          slideSize={{ base: '100%', sm: '50%', md: '33.3333%' }}
+          slideGap="var(--hgap)"
+          withIndicators={false}
+          plugins={[autoplay]}
+          emblaOptions={{
+            loop: true,
+            dragFree: true,
+            align: 'start',
+          }}
+          onMouseEnter={() => autoplay.stop()}
+          onMouseLeave={() => {
+            if (!selectedImage) {
+              autoplay.play()
+            }
+          }}
+        >
+          {images.map((src, index) => (
+            <Carousel.Slide key={src}>
+              <UnstyledButton
+                w="100%"
+                display="block"
+                onClick={() => handleOpenImage(src, index)}
+                aria-label={`Open gallery image ${index + 1}`}
+                style={{ cursor: 'pointer' }}
+              >
+                <AspectRatio
+                  ratio={16 / 9}
+                  maw={{ base: '100%', sm: 400 }}
+                  mx="auto"
+                  style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden' }}
+                >
+                  <Image src={src} alt={`Gallery image ${index + 1}`} fit="cover" />
+                </AspectRatio>
+              </UnstyledButton>
+            </Carousel.Slide>
+          ))}
+        </Carousel>
+      </Paper>
 
-      <Carousel
-        id="gallery"
-        slideSize="clamp(100px, 33.3333%, 400px)"
-        slideGap="var(--hgap)"
-        withIndicators={false}
-        plugins={[autoplay]}
-        emblaOptions={{
-          loop: true,
-          dragFree: true,
-          align: 'start',
-        }}
-        onMouseEnter={() => autoplay.stop()}
-        onMouseLeave={() => autoplay.play()}
-      >
-        {images.map((src, index) => (
-          <Carousel.Slide key={src}>
-            <AspectRatio
-              ratio={16 / 9}
-              maw={400}
-              mx="auto"
-              style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden' }}
-            >
-              <Image src={src} alt={`Gallery image ${index + 1}`} fit="cover" />
-            </AspectRatio>
-          </Carousel.Slide>
-        ))}
-      </Carousel>
-    </Paper>
+      <ImagePreviewModal
+        src={selectedImage?.src ?? null}
+        alt={selectedImage?.alt}
+        onClose={handleCloseImage}
+      />
+    </>
   )
 }
 
