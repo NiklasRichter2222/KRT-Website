@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react'
 
 import FirstLook from './components/Primary/FirstLook'
 import Footer from './components/Primary/Footer'
-import Gallery from './components/Primary/Gallery'
 import Header from './components/Primary/Header'
+import ImageCarousel from './components/Primary/ImageCarousel'
 import OpCalendar from './components/Primary/OpCalendar'
 import Videos from './components/Primary/Videos'
 import type { UpcomingEvent } from './types/types'
@@ -52,7 +52,7 @@ function App() {
         <Header dclink={dclink} />
         <FirstLook events={events} timezone={timezone} dclink={dclink} />
         <OpCalendar events={events} timezone={timezone} setTimezone={setTimezone} userTimeZone={userTimeZone} />
-        <Gallery />
+        <ImageCarousel />
         <Videos />
         <Footer />
       </Stack>
