@@ -13,7 +13,7 @@ interface UpcomingEventsProps {
 function UpcomingEvents({ events, timezone }: UpcomingEventsProps) {
   // Always pick the next 3 upcoming events, regardless of how far out they are
   const nextThreeEvents = events
-    .filter(event => dayjs.utc(event.start).isAfter(dayjs()))
+    .filter(event => !event.hideFromUpcoming && dayjs.utc(event.start).isAfter(dayjs()))
     .sort((a, b) => dayjs.utc(a.start).valueOf() - dayjs.utc(b.start).valueOf())
     .slice(0, 3)
 

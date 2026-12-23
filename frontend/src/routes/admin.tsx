@@ -64,6 +64,7 @@ function AdminPage() {
       start: start.format('YYYY-MM-DD HH:mm:ss'),
       end: start.add(1, 'hour').format('YYYY-MM-DD HH:mm:ss'),
       color: '#228be6',
+      hideFromUpcoming: false,
     })
   }
 

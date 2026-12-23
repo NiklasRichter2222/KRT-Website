@@ -1,4 +1,4 @@
-import { Button, ColorInput, Group, Image, Paper, parseThemeColor, SimpleGrid, Stack, Text, Textarea, TextInput, Title, useMantineTheme } from '@mantine/core'
+import { Button, ColorInput, Group, Image, Paper, parseThemeColor, SimpleGrid, Stack, Switch, Text, Textarea, TextInput, Title, useMantineTheme } from '@mantine/core'
 import { DateTimePicker } from '@mantine/dates'
 import { Dropzone, type DropzoneProps, type FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone'
 import { notifications } from '@mantine/notifications'
@@ -278,6 +278,13 @@ function EditEvent({
             swatches={COLOR_SWATCHES}
             value={colorValue}
             onChange={value => updateField('color', value)}
+          />
+
+          <Switch
+            label="Hide from upcoming events"
+            description="Keep this event on the calendar without showing it in the Upcoming Events list"
+            checked={Boolean(event.hideFromUpcoming)}
+            onChange={e => updateField('hideFromUpcoming', e.currentTarget.checked)}
           />
 
           <Group justify="space-between" mt="sm">

@@ -36,6 +36,7 @@ class EventCreate(BaseModel):
     end: str | None = Field(default=None, max_length=64)
     color: str = Field(default="#228be6", max_length=64)
     imageid: str | None = Field(default=None, max_length=255)
+    hideFromUpcoming: bool = False
 
     @field_validator("imageid")
     @classmethod
@@ -53,6 +54,7 @@ class EventUpdate(BaseModel):
     end: str | None = Field(default=None, max_length=64)
     color: str | None = Field(default=None, max_length=64)
     imageid: str | None = Field(default=None, max_length=255)
+    hideFromUpcoming: bool | None = None
 
     @field_validator("imageid")
     @classmethod

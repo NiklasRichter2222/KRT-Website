@@ -6,4 +6,5 @@ export interface UpcomingEvent {
   end?: string // YYYY-MM-DD HH:mm:ss
   color: string
   imageid?: string
+  hideFromUpcoming?: boolean
 }
