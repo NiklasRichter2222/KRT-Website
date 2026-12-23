@@ -1,99 +1,152 @@
-import { Carousel } from '@mantine/carousel'
-import { AspectRatio, Image, Paper, UnstyledButton } from '@mantine/core'
-import Autoplay from 'embla-carousel-autoplay'
+import { AspectRatio, Box, Center, Image, Loader, Modal, SimpleGrid, Text, UnstyledButton } from '@mantine/core'
+import { IconCheck } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 
-import ImagePreviewModal from '../Secondary/ImagePreviewModal'
+export interface OpImage {
+  imageid: string
+  url: string
+}
 
-function Gallery() {
-  const [autoplay] = useState(() => Autoplay({ delay: 2000 }))
-  const [images, setImages] = useState<string[]>([])
-  const [selectedImage, setSelectedImage] = useState<{ src: string, alt: string } | null>(null)
+export interface GalleryProps {
+  opened: boolean
+  selectedImageId?: string
+  onSelect: (imageid: string) => void
+  onClose: () => void
+}
+
+function Gallery({ opened, selectedImageId, onSelect, onClose }: GalleryProps) {
+  const [images, setImages] = useState<OpImage[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    const fetchData = async () => {
+    if (!opened) {
+      return
+    }
+
+    let cancelled = false
+
+    const fetchImages = async () => {
+      setLoading(true)
+      setError(null)
       try {
-        const response = await fetch('/api/images/gallery')
+        const response = await fetch('/api/images/op')
         if (!response.ok) {
-          throw new Error(`Failed to fetch gallery images: ${response.status}`)
+          throw new Error(`Failed to fetch op images (${response.status})`)
         }
-        const result = await response.json()
-        if (Array.isArray(result)) {
-          setImages(result)
+        const result: unknown = await response.json()
+        if (!cancelled) {
+          setImages(Array.isArray(result) ? (result as OpImage[]) : [])
         }
       }
-      catch (error) {
-        console.error('Error fetching gallery images:', error)
+      catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Failed to load uploaded images.')
+        }
+      }
+      finally {
+        if (!cancelled) {
+          setLoading(false)
+        }
       }
     }
 
-    fetchData()
-  }, [])
+    fetchImages()
 
-  const handleOpenImage = (src: string, index: number) => {
-    autoplay.stop()
-    setSelectedImage({ src, alt: `Gallery image ${index + 1}` })
-  }
+    return () => {
+      cancelled = true
+    }
+  }, [opened])
 
-  const handleCloseImage = () => {
-    setSelectedImage(null)
-    autoplay.play()
-  }
-
-  if (images.length === 0) {
-    return null
+  const handleSelect = (imageid: string) => {
+    onSelect(imageid)
+    onClose()
   }
 
   return (
-    <>
-      <Paper w="100%" bg="var(--bg-color)" bdrs="md" shadow="sm" style={{ overflow: 'hidden' }}>
-        <Carousel
-          id="gallery"
-          slideSize={{ base: '100%', sm: '50%', md: '33.3333%' }}
-          slideGap="var(--hgap)"
-          withIndicators={false}
-          plugins={[autoplay]}
-          emblaOptions={{
-            loop: true,
-            dragFree: true,
-            align: 'start',
-          }}
-          onMouseEnter={() => autoplay.stop()}
-          onMouseLeave={() => {
-            if (!selectedImage) {
-              autoplay.play()
-            }
-          }}
-        >
-          {images.map((src, index) => (
-            <Carousel.Slide key={src}>
-              <UnstyledButton
-                w="100%"
-                display="block"
-                onClick={() => handleOpenImage(src, index)}
-                aria-label={`Open gallery image ${index + 1}`}
-                style={{ cursor: 'pointer' }}
-              >
-                <AspectRatio
-                  ratio={16 / 9}
-                  maw={{ base: '100%', sm: 400 }}
-                  mx="auto"
-                  style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden' }}
-                >
-                  <Image src={src} alt={`Gallery image ${index + 1}`} fit="cover" />
-                </AspectRatio>
-              </UnstyledButton>
-            </Carousel.Slide>
-          ))}
-        </Carousel>
-      </Paper>
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title="Select an Uploaded Op Image"
+      centered
+      size="xl"
+      radius="md"
+      overlayProps={{ backgroundOpacity: 0.65, blur: 3 }}
+      styles={{
+        content: { backgroundColor: 'var(--element-bg-color)' },
+        header: { backgroundColor: 'var(--element-bg-color)' },
+      }}
+    >
+      {loading && (
+        <Center py="xl">
+          <Loader />
+        </Center>
+      )}
 
-      <ImagePreviewModal
-        src={selectedImage?.src ?? null}
-        alt={selectedImage?.alt}
-        onClose={handleCloseImage}
-      />
-    </>
+      {!loading && error && (
+        <Text c="red" ta="center" py="lg">
+          {error}
+        </Text>
+      )}
+
+      {!loading && !error && images.length === 0 && (
+        <Text c="dimmed" ta="center" py="lg">
+          No uploaded op images available yet.
+        </Text>
+      )}
+
+      {!loading && !error && images.length > 0 && (
+        <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="sm">
+          {images.map((image) => {
+            const isSelected = image.imageid === selectedImageId
+            return (
+              <UnstyledButton
+                key={image.imageid}
+                onClick={() => handleSelect(image.imageid)}
+                aria-label={`Select image ${image.imageid}`}
+                aria-pressed={isSelected}
+                style={{
+                  position: 'relative',
+                  borderRadius: 'var(--mantine-radius-md)',
+                  overflow: 'hidden',
+                  border: isSelected
+                    ? '2px solid var(--mantine-color-blue-6)'
+                    : '2px solid transparent',
+                  cursor: 'pointer',
+                }}
+              >
+                <AspectRatio ratio={16 / 9}>
+                  <Image
+                    src={image.url}
+                    alt={image.imageid}
+                    fit="cover"
+                  />
+                </AspectRatio>
+                {isSelected && (
+                  <Box
+                    style={{
+                      position: 'absolute',
+                      top: 6,
+                      right: 6,
+                      backgroundColor: 'var(--mantine-color-blue-6)',
+                      color: 'white',
+                      borderRadius: '50%',
+                      width: 24,
+                      height: 24,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <IconCheck size={14} stroke={2.5} />
+                  </Box>
+                )}
+              </UnstyledButton>
+            )
+          })}
+        </SimpleGrid>
+      )}
+    </Modal>
   )
 }
 

@@ -7,6 +7,7 @@ import dayjs from 'dayjs'
 import { type FormEvent, useEffect, useState } from 'react'
 
 import type { UpcomingEvent } from '../../types/types'
+import Gallery from './Gallery'
 
 export interface EditEventProps {
   event: UpcomingEvent | null
@@ -50,6 +51,7 @@ function EditEvent({
   const theme = useMantineTheme()
   const [preview, setPreview] = useState<{ eventId: string, url: string } | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [galleryOpened, setGalleryOpened] = useState(false)
 
   // Clean up object URL when component unmounts or a new file is selected
   useEffect(() => {
@@ -127,6 +129,11 @@ function EditEvent({
     }
   }
 
+  const handleSelectExistingImage = (imageid: string) => {
+    setPreview(null)
+    updateField('imageid', imageid)
+  }
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     await onSave?.(event)
@@ -195,56 +202,74 @@ function EditEvent({
             />
           </SimpleGrid>
 
-          <Dropzone
-            multiple={false}
-            maxFiles={1}
-            loading={uploading}
-            onDrop={handleDrop}
-            onReject={() => {
-              notifications.show({
-                color: 'red',
-                title: 'Error Uploading File',
-                message: 'The image you selected could not be uploaded.',
-              })
-            }}
-            maxSize={5 * 1024 ** 2}
-            accept={IMAGE_MIME_TYPE}
-            {...dropzoneProps}
-          >
-            {displayedImage
-              ? (
-                  <Image
-                    src={displayedImage}
-                    alt="Uploaded preview"
-                    mah={220}
-                    fit="contain"
-                    radius="sm"
-                    style={{ pointerEvents: 'none' }}
-                  />
-                )
-              : (
-                  <Group justify="center" gap="xl" mih={50} style={{ pointerEvents: 'none' }}>
-                    <Dropzone.Accept>
-                      <IconUpload size={52} color="var(--mantine-color-blue-6)" stroke={1.5} />
-                    </Dropzone.Accept>
-                    <Dropzone.Reject>
-                      <IconX size={52} color="var(--mantine-color-red-6)" stroke={1.5} />
-                    </Dropzone.Reject>
-                    <Dropzone.Idle>
-                      <IconPhoto size={52} color="var(--mantine-color-dimmed)" stroke={1.5} />
-                    </Dropzone.Idle>
+          <Stack gap="xs">
+            <Group justify="space-between" align="center">
+              <Text size="sm" fw={500}>
+                Event Image
+              </Text>
+              <Button
+                type="button"
+                variant="light"
+                size="xs"
+                leftSection={<IconPhoto size={16} />}
+                disabled={uploading}
+                onClick={() => setGalleryOpened(true)}
+              >
+                Choose Existing Image
+              </Button>
+            </Group>
 
-                    <div>
-                      <Text size="xl" inline>
-                        Drag an image here or click to select a file
-                      </Text>
-                      <Text size="sm" c="dimmed" inline mt={7}>
-                        File should not exceed 5 MB
-                      </Text>
-                    </div>
-                  </Group>
-                )}
-          </Dropzone>
+            <Dropzone
+              multiple={false}
+              maxFiles={1}
+              loading={uploading}
+              onDrop={handleDrop}
+              onReject={() => {
+                notifications.show({
+                  color: 'red',
+                  title: 'Error Uploading File',
+                  message: 'The image you selected could not be uploaded.',
+                })
+              }}
+              maxSize={5 * 1024 ** 2}
+              accept={IMAGE_MIME_TYPE}
+              {...dropzoneProps}
+            >
+              {displayedImage
+                ? (
+                    <Image
+                      src={displayedImage}
+                      alt="Uploaded preview"
+                      mah={220}
+                      fit="contain"
+                      radius="sm"
+                      style={{ pointerEvents: 'none' }}
+                    />
+                  )
+                : (
+                    <Group justify="center" gap="xl" mih={50} style={{ pointerEvents: 'none' }}>
+                      <Dropzone.Accept>
+                        <IconUpload size={52} color="var(--mantine-color-blue-6)" stroke={1.5} />
+                      </Dropzone.Accept>
+                      <Dropzone.Reject>
+                        <IconX size={52} color="var(--mantine-color-red-6)" stroke={1.5} />
+                      </Dropzone.Reject>
+                      <Dropzone.Idle>
+                        <IconPhoto size={52} color="var(--mantine-color-dimmed)" stroke={1.5} />
+                      </Dropzone.Idle>
+
+                      <div>
+                        <Text size="xl" inline>
+                          Drag an image here or click to select a file
+                        </Text>
+                        <Text size="sm" c="dimmed" inline mt={7}>
+                          File should not exceed 5 MB
+                        </Text>
+                      </div>
+                    </Group>
+                  )}
+            </Dropzone>
+          </Stack>
 
           <ColorInput
             label="Color"
@@ -283,6 +308,13 @@ function EditEvent({
           </Group>
         </Stack>
       </form>
+
+      <Gallery
+        opened={galleryOpened}
+        selectedImageId={event.imageid}
+        onSelect={handleSelectExistingImage}
+        onClose={() => setGalleryOpened(false)}
+      />
     </Paper>
   )
 }
