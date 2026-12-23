@@ -36,10 +36,12 @@ function FirstLook({ events, timezone, dclink }: FirstLookProps) {
             {/* Left column: Hero text */}
             <Grid.Col span={{ base: 12, md: 7 }}>
               <Stack gap="md">
-                <Title order={1}>Welcome to Our Website</Title>
+                <Title order={1}>Welcome to the Knights of the Round Table</Title>
                 <Text size="lg">
-                  Discover the latest news, events, and updates from our
-                  community. Join us and be part of the journey!
+                  We are a tactical gaming community built on teamwork,
+                  coordinated operations, and good company. Browse our upcoming
+                  ops, check out highlights from past missions, and hop into
+                  Discord to take your seat at the table.
                 </Text>
               </Stack>
             </Grid.Col>
