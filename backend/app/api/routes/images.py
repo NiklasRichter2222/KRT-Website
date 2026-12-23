@@ -125,3 +125,25 @@ def get_op_image(imageid: str):
     if not image_path.is_file() or image_path.suffix.lower() not in ALLOWED_EXTENSIONS:
         raise HTTPException(status_code=404, detail="Image not found")
     return FileResponse(image_path)
+
+
+@router.get("/op")
+def get_op_images() -> list[dict[str, str]]:
+    """Return metadata for all uploaded op images in the events subfolder."""
+    events_dir = (_get_images_dir() / "events").resolve()
+    if not events_dir.is_dir():
+        return []
+
+    files = sorted(
+        (
+            f
+            for f in events_dir.iterdir()
+            if f.is_file() and f.suffix.lower() in ALLOWED_EXTENSIONS
+        ),
+        key=lambda f: f.stat().st_mtime,
+        reverse=True,
+    )
+    return [
+        {"imageid": f.name, "url": f"/api/images/op/{quote(f.name)}"}
+        for f in files
+    ]
