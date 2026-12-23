@@ -4,8 +4,8 @@ import dayjs from 'dayjs'
 import { useState } from 'react'
 
 import type { UpcomingEvent } from '../../types/types'
+import EventDetails from '../Secondary/EventDetails'
 import OpCalendarBar from '../Secondary/OpCalendarBar'
-import EventDetails from './EventDetails'
 
 interface OpCalendarProps {
   events: UpcomingEvent[]
@@ -58,9 +58,8 @@ function OpCalendar({ events, onEventClick, timezone, setTimezone, userTimeZone 
 
   const renderEvent: ScheduleEventProps['renderEvent'] = (event, props) => (
     <EventDetails
-      title={event.title}
-      text={event.payload?.description ?? 'No description'}
-      imageid={event.payload?.imageid}
+      event={event}
+      timezone={activeTimezone}
       eventProps={props}
     />
   )

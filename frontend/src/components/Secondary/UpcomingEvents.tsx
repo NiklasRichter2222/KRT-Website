@@ -1,7 +1,9 @@
 import { Badge, Card, Group, Paper, Stack, Text, Title } from '@mantine/core'
+import type { ScheduleEventData } from '@mantine/schedule'
 import dayjs from 'dayjs'
 
 import type { UpcomingEvent } from '../../types/types'
+import EventDetails from './EventDetails'
 
 interface UpcomingEventsProps {
   events: UpcomingEvent[]
@@ -27,21 +29,47 @@ function UpcomingEvents({ events, timezone }: UpcomingEventsProps) {
               </Text>
             )
           : (
-              nextThreeEvents.map(event => (
-                <Card key={event.id} withBorder radius="sm" padding="sm">
-                  <Group justify="space-between" mb={4} wrap="nowrap">
-                    <Text fw={600} size="sm" truncate>
-                      {event.title}
-                    </Text>
-                    <Badge color={event.color} variant="light" size="sm">
-                      {dayjs.utc(event.start).tz(timezone).format('MMM D, HH:mm')}
-                    </Badge>
-                  </Group>
-                  <Text size="xs" c="dimmed" lineClamp={2}>
-                    {event.description}
-                  </Text>
-                </Card>
-              ))
+              nextThreeEvents.map((event) => {
+                const start = dayjs.utc(event.start).tz(timezone)
+                const end = event.end
+                  ? dayjs.utc(event.end).tz(timezone)
+                  : start.add(1, 'hour')
+
+                const scheduleEvent: ScheduleEventData = {
+                  id: event.id,
+                  title: event.title,
+                  start: start.format('YYYY-MM-DD HH:mm:ss'),
+                  end: end.format('YYYY-MM-DD HH:mm:ss'),
+                  color: event.color,
+                  payload: {
+                    description: event.description,
+                    imageid: event.imageid,
+                  },
+                }
+
+                return (
+                  <EventDetails
+                    key={event.id}
+                    event={scheduleEvent}
+                    timezone={timezone}
+                    position="left"
+                  >
+                    <Card withBorder radius="sm" padding="sm">
+                      <Group justify="space-between" mb={4} wrap="nowrap">
+                        <Text fw={600} size="sm" truncate>
+                          {event.title}
+                        </Text>
+                        <Badge color={event.color} variant="light" size="sm">
+                          {start.format('MMM D, HH:mm')}
+                        </Badge>
+                      </Group>
+                      <Text size="xs" c="dimmed" lineClamp={2}>
+                        {event.description}
+                      </Text>
+                    </Card>
+                  </EventDetails>
+                )
+              })
             )}
       </Stack>
     </Paper>
