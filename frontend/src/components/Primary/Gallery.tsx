@@ -30,7 +30,9 @@ function Gallery({ opened, selectedImageId, onSelect, onClose }: GalleryProps) {
       setLoading(true)
       setError(null)
       try {
-        const response = await fetch('/api/images/op')
+        const response = await fetch('/api/images/op', {
+          credentials: 'include',
+        })
         if (!response.ok) {
           throw new Error(`Failed to fetch op images (${response.status})`)
         }

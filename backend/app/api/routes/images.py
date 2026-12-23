@@ -3,13 +3,15 @@ import uuid
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from app.auth.helpers import require_user_or_bot
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
 router = APIRouter(prefix="/images", tags=["images"])
 
 DEFAULT_IMAGES_DIR = Path(__file__).resolve().parents[3] / "static" / "images"
 ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
+IMAGE_RESPONSE_HEADERS = {"X-Content-Type-Options": "nosniff"}
 
 
 def _get_images_dir() -> Path:
@@ -30,7 +32,7 @@ def get_background():
     if not image_path.is_file():
         raise HTTPException(status_code=404, detail="Background image not found")
 
-    return FileResponse(image_path)
+    return FileResponse(image_path, headers=IMAGE_RESPONSE_HEADERS)
 
 
 @router.get("/logo")
@@ -45,7 +47,7 @@ def get_logo():
     if not image_path.is_file():
         raise HTTPException(status_code=404, detail="Logo image not found")
 
-    return FileResponse(image_path)
+    return FileResponse(image_path, headers=IMAGE_RESPONSE_HEADERS)
 
 
 @router.get("/gallery")
@@ -73,32 +75,48 @@ def get_gallery_image(filename: str):
         raise HTTPException(status_code=400, detail="Invalid gallery image path")
     if not image_path.is_file() or image_path.suffix.lower() not in ALLOWED_EXTENSIONS:
         raise HTTPException(status_code=404, detail="Gallery image not found")
-    return FileResponse(image_path)
+    return FileResponse(image_path, headers=IMAGE_RESPONSE_HEADERS)
 
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
-
-MIME_TO_EXT = {
-    "image/jpeg": ".jpg",
-    "image/png": ".png",
-    "image/webp": ".webp",
-    "image/gif": ".gif",
-    "image/avif": ".avif",
-}
+UPLOAD_CHUNK_SIZE = 64 * 1024  # 64 KB
 
 
-@router.post("/op")
+def _detect_image_extension(data: bytes) -> str | None:
+    """Validate image magic bytes and return the canonical file extension."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if data.startswith((b"GIF87a", b"GIF89a")):
+        return ".gif"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return ".webp"
+    if len(data) >= 12 and data[4:8] == b"ftyp":
+        brand = data[8:12]
+        if brand in {b"avif", b"avis"} or (
+            brand == b"mif1" and b"avif" in data[12:32]
+        ):
+            return ".avif"
+    return None
+
+
+@router.post("/op", dependencies=[Depends(require_user_or_bot)])
 async def add_op_image(file: UploadFile = File(...)):
     """Upload and save a single image file to the events subfolder."""
-    ext = Path(file.filename or "").suffix.lower() or MIME_TO_EXT.get(
-        file.content_type or "", ""
-    )
-    if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(status_code=400, detail="Unsupported image type")
+    buf = bytearray()
+    while chunk := await file.read(UPLOAD_CHUNK_SIZE):
+        buf.extend(chunk)
+        if len(buf) > MAX_FILE_SIZE:
+            raise HTTPException(status_code=413, detail="File exceeds 5 MB limit")
 
-    contents = await file.read()
-    if len(contents) > MAX_FILE_SIZE:
-        raise HTTPException(status_code=413, detail="File exceeds 5 MB limit")
+    if not buf:
+        raise HTTPException(status_code=400, detail="Empty file")
+
+    contents = bytes(buf)
+    ext = _detect_image_extension(contents)
+    if ext is None or ext not in ALLOWED_EXTENSIONS:
+        raise HTTPException(status_code=400, detail="Unsupported or invalid image file")
 
     events_dir = (_get_images_dir() / "events").resolve()
     events_dir.mkdir(parents=True, exist_ok=True)
@@ -124,10 +142,10 @@ def get_op_image(imageid: str):
         raise HTTPException(status_code=400, detail="Invalid image path")
     if not image_path.is_file() or image_path.suffix.lower() not in ALLOWED_EXTENSIONS:
         raise HTTPException(status_code=404, detail="Image not found")
-    return FileResponse(image_path)
+    return FileResponse(image_path, headers=IMAGE_RESPONSE_HEADERS)
 
 
-@router.get("/op")
+@router.get("/op", dependencies=[Depends(require_user_or_bot)])
 def get_op_images() -> list[dict[str, str]]:
     """Return metadata for all uploaded op images in the events subfolder."""
     events_dir = (_get_images_dir() / "events").resolve()

@@ -1,6 +1,6 @@
 FROM python:3.14-slim
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.6 /uv /uvx /bin/
 
 WORKDIR /code
 
@@ -12,6 +12,11 @@ COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-install-project --no-dev
 
 COPY . .
+
+RUN useradd --create-home --uid 1000 appuser \
+    && chown -R appuser:appuser /code
+
+USER appuser
 
 EXPOSE 8000
 

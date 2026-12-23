@@ -107,8 +107,11 @@ def _decode_session_token(token: str) -> DiscordUser:
     )
 
 
+PLACEHOLDER_BOT_KEYS = {"replace-with-a-random-bot-api-key"}
+
+
 def _is_valid_bot_key(api_key: str | None) -> bool:
-    if not BOT_API_KEY or not api_key:
+    if not BOT_API_KEY or not api_key or BOT_API_KEY in PLACEHOLDER_BOT_KEYS:
         return False
     return secrets.compare_digest(api_key, BOT_API_KEY)
 

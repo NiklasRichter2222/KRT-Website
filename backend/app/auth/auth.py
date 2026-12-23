@@ -12,7 +12,7 @@ from app.auth.helpers import (
 )
 from app.models import DiscordUser
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 router = APIRouter()
 
@@ -52,20 +52,36 @@ async def discord_login():
     return response
 
 
+def _delete_cookie(response: Response, key: str) -> None:
+    response.delete_cookie(
+        key=key,
+        path="/",
+        httponly=True,
+        secure=helpers.COOKIE_SECURE,
+        samesite="lax",
+    )
+
+
+def _oauth_error_response(status_code: int, detail: str) -> JSONResponse:
+    response = JSONResponse(status_code=status_code, content={"detail": detail})
+    _delete_cookie(response, OAUTH_STATE_COOKIE_NAME)
+    return response
+
+
 @router.get("/discord/callback")
 async def discord_callback(request: Request, code: str, state: str):
     """Handle Discord OAuth2 callback, verify allowlist, and set session cookie."""
     expected_state = request.cookies.get(OAUTH_STATE_COOKIE_NAME)
     if not expected_state or not secrets.compare_digest(state, expected_state):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid OAuth state",
+        return _oauth_error_response(
+            status.HTTP_400_BAD_REQUEST,
+            "Invalid OAuth state",
         )
 
     if not helpers.DISCORD_CLIENT_ID or not helpers.DISCORD_CLIENT_SECRET:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Discord OAuth is not configured",
+        return _oauth_error_response(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Discord OAuth is not configured",
         )
 
     async with httpx.AsyncClient(timeout=10.0) as client:
@@ -81,15 +97,15 @@ async def discord_callback(request: Request, code: str, state: str):
             headers={"Content-Type": "application/x-www-form-urlencoded"},
         )
         if token_resp.status_code != 200:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Failed to exchange Discord authorization code",
+            return _oauth_error_response(
+                status.HTTP_401_UNAUTHORIZED,
+                "Failed to exchange Discord authorization code",
             )
         discord_access_token = token_resp.json().get("access_token")
         if not discord_access_token:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Discord did not return an access token",
+            return _oauth_error_response(
+                status.HTTP_401_UNAUTHORIZED,
+                "Discord did not return an access token",
             )
 
         user_resp = await client.get(
@@ -97,17 +113,17 @@ async def discord_callback(request: Request, code: str, state: str):
             headers={"Authorization": f"Bearer {discord_access_token}"},
         )
         if user_resp.status_code != 200:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Failed to fetch Discord user profile",
+            return _oauth_error_response(
+                status.HTTP_401_UNAUTHORIZED,
+                "Failed to fetch Discord user profile",
             )
         profile = user_resp.json()
 
     discord_id = str(profile.get("id", ""))
     if not discord_id or not is_allowed_discord_id(discord_id):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Your Discord account is not authorized to access this app",
+        return _oauth_error_response(
+            status.HTTP_403_FORBIDDEN,
+            "Your Discord account is not authorized to access this app",
         )
 
     user = DiscordUser(
@@ -119,13 +135,14 @@ async def discord_callback(request: Request, code: str, state: str):
     session_token = create_session_token(user)
 
     response = RedirectResponse(url=f"{helpers.FRONTEND_URL.rstrip('/')}/admin")
-    response.delete_cookie(OAUTH_STATE_COOKIE_NAME)
+    _delete_cookie(response, OAUTH_STATE_COOKIE_NAME)
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=session_token,
         httponly=True,
         secure=helpers.COOKIE_SECURE,
         samesite="lax",
+        path="/",
         max_age=helpers.SESSION_EXPIRE_MINUTES * 60,
     )
     return response
@@ -134,7 +151,7 @@ async def discord_callback(request: Request, code: str, state: str):
 @router.post("/logout")
 async def logout(response: Response):
     """Clear the session cookie."""
-    response.delete_cookie(SESSION_COOKIE_NAME)
+    _delete_cookie(response, SESSION_COOKIE_NAME)
     return {"message": "Logged out"}
 
 

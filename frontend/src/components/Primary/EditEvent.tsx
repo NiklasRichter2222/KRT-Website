@@ -99,6 +99,7 @@ function EditEvent({
 
       const response = await fetch('/api/images/op', {
         method: 'POST',
+        credentials: 'include',
         body: formData,
       })
 
